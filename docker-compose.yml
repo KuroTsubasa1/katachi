@@ -14,7 +14,10 @@ services:
     environment:
       - NODE_ENV=production
       - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
-      - REDIS_URL=redis://redis:6379
+      # Use the unique container name: plain "redis" is ambiguous because mailcow-network
+      # also has an alias "redis" (mailcow's password-protected Redis), which Docker DNS
+      # may pick instead -> "NOAUTH Authentication required".
+      - REDIS_URL=redis://katachi-redis:6379
     restart: unless-stopped
     # Joins mailcow's network so the app reaches its postfix container directly
     # (container-to-container, like db/redis). Going via the host is blocked by
@@ -48,7 +51,7 @@ services:
   redis:
     container_name: katachi-redis
     image: redis:7-alpine
-    # No host port published — reachable only inside katachi_network as "redis:6379".
+    # No host port published — reachable only inside katachi_network as "katachi-redis:6379".
     volumes:
       - katachi_redis_data:/data
     networks:
